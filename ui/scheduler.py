@@ -23,6 +23,13 @@ from stockrt.calendar import now_bj
 
 log = logging.getLogger(__name__)
 RETRY = 10 * 60
+# The site starts the GitHub daily job itself at these times (Beijing): GitHub's own schedule for this repository
+# starts runs 10-12 hours late, while a run started through the API ("workflow_dispatch") begins within a minute.
+# 15:10 - the A-share screens; 16:20 - Hong Kong and 收盘选股. Needs a GitHub token with "Actions: read and write"
+# on this repository, in the app's secrets (GITHUB_TOKEN) or the STOCKRT_GITHUB_TOKEN variable; without one the
+# site does nothing here and the GitHub schedule still runs (late).
+DISPATCH_AT = (time(15, 10), time(16, 20))
+DISPATCH_WINDOW = timedelta(minutes=60)       # a server woken later than this doesn't start the run for that slot
 
 
 @dataclass(frozen=True)
@@ -65,6 +72,33 @@ TASKS = _intraday() + (
     Task("close_screen", "收盘选股", time(16, 1), time(16, 20)),
     Task("hk_close", "港股 16:00", time(16, 12), time(16, 40), mkt="HK"),
 )
+
+
+def github_token() -> str | None:
+    tok = os.environ.get("STOCKRT_GITHUB_TOKEN")
+    if tok:
+        return tok.strip()
+    try:
+        tok = st.secrets.get("GITHUB_TOKEN")
+    except Exception:  # noqa: BLE001 - no secrets file
+        return None
+    return str(tok).strip() if tok else None
+
+
+def dispatch_daily(token: str) -> str:
+    """Ask GitHub to run the daily job now. Returns "started" or why not (the HTTP status / error)."""
+    import requests
+
+    from stockrt import published
+
+    url = f"https://api.github.com/repos/{published.repo()}/actions/workflows/daily.yml/dispatches"
+    try:
+        r = requests.post(url, json={"ref": "main"}, timeout=20, headers={
+            "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28"})
+    except requests.RequestException as e:
+        return f"error: {type(e).__name__}"
+    return "started" if r.status_code == 204 else f"HTTP {r.status_code}"
 
 
 def _done(t: Task, day: date) -> bool:
@@ -169,6 +203,7 @@ class Scheduler:
         self.last_prune: date | None = None
         self.first_sync = None          # the download a freshly started server does before anything else
         self.sync_checked = False
+        self.dispatched: dict[tuple[str, str], str] = {}   # (day, slot) -> outcome of starting the GitHub job
         threading.Thread(target=self._loop, daemon=True, name="site-scheduler").start()
 
     def _loop(self) -> None:
@@ -186,6 +221,7 @@ class Scheduler:
         now = now or now_bj()
         self._sync(now)
         self._prune(now)
+        self._dispatch(now)
         if self.first_sync is not None and self.first_sync.active:
             return                      # what's already published must not be recomputed
         for t in TASKS:
@@ -205,6 +241,23 @@ class Scheduler:
                 continue
             self.attempts[key] = _time.time()
             self.jobs[key] = _submit(t, day, force=last is not None)
+
+    def _dispatch(self, now: datetime) -> None:
+        """Start the GitHub daily job at DISPATCH_AT on trading days (once per slot per server)."""
+        if os.environ.get("STOCKRT_DESKTOP") == "1" or now.weekday() >= 5 or \
+                tradingdays.is_trading_day("CN", now.date()) is False:
+            return
+        token = None
+        for at in DISPATCH_AT:
+            start = datetime.combine(now.date(), at, tzinfo=now.tzinfo)
+            key = (str(now.date()), at.strftime("%H:%M"))
+            if key in self.dispatched or not (start <= now < start + DISPATCH_WINDOW):
+                continue
+            token = token or github_token()
+            if not token:
+                return
+            self.dispatched[key] = f"{now:%H:%M} " + dispatch_daily(token)
+            log.info("github daily job %s: %s", key, self.dispatched[key])
 
     def _sync(self, now: datetime) -> None:
         """Every 5 minutes: queue a download when newer results have been published (next in the queue)."""

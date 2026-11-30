@@ -105,6 +105,26 @@ st.dataframe(pd.DataFrame([[t(*f), src, fb if isinstance(fb, str) else t(*fb), t
 st.markdown(t("**存储**", "**Storage**"))
 
 
+
+def _dispatch_status() -> None:
+    """Whether this server starts the GitHub daily job on time (it needs a token in the app's secrets)."""
+    from ui import scheduler
+
+    if sample.is_sample():
+        return
+    sch = scheduler.start()
+    has = scheduler.github_token() is not None
+    today = [f"{slot} → {out}" for (day, slot), out in sorted(sch.dispatched.items()) if day == str(now_bj().date())]
+    if has:
+        st.caption(t("GitHub 每日更新：本网站在北京时间 15:10 和 16:20 自动启动（无需等待 GitHub 的定时）。",
+                     "GitHub daily job: this site starts it at 15:10 and 16:20 Beijing (no waiting for GitHub's "
+                     "schedule).") + (" " + t("今日：", "Today: ") + "; ".join(today) if today else ""))
+    else:
+        st.caption(t("GitHub 每日更新按 GitHub 自己的定时运行（通常晚 10–12 小时）。在应用的 Secrets 中加入 "
+                     "GITHUB_TOKEN 后，本网站会在 15:10 和 16:20 准时启动它。",
+                     "The GitHub daily job runs on GitHub's own schedule (usually 10-12 hours late). With a "
+                     "GITHUB_TOKEN in the app's Secrets, this site starts it on time at 15:10 and 16:20."))
+
 def folder_size(path) -> tuple[int, float]:
     files = [f for f in path.rglob("*") if f.is_file()]
     return len(files), sum(f.stat().st_size for f in files) / 1e6
@@ -163,6 +183,7 @@ if job_log.exists():
     import json
 
     runs = json.loads(job_log.read_text(encoding="utf-8"))
+    _dispatch_status()
     with st.expander(t(f"每日更新记录（{len(runs)} 次，最新在前）", f"Daily update runs ({len(runs)}, newest first)"),
                      icon=":material/history:"):
         for r in runs[:6]:

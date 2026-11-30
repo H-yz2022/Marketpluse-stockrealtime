@@ -1,14 +1,12 @@
 name: Wake the website
 
-# Each weekday morning before the A-share session, open the website in a headless browser so it isn't asleep:
-# a sleeping free Streamlit app computes nothing, and its own clock runs the day's screens (09:35 to 16:12
-# Beijing) only while it is awake. One visit keeps it up for the trading day (it sleeps after 12 hours alone).
-#
-# GitHub often starts scheduled runs hours late, so the schedule below is a backup: for an on-time start, an
-# outside scheduler (e.g. cron-job.org) can start this workflow through GitHub's API ("workflow_dispatch").
+# Open the website in a headless browser every 3 hours on weekdays, so it never falls asleep: a sleeping free
+# Streamlit app computes nothing, and its own clock runs the day's screens (09:35 to 16:20 Beijing) only while it
+# is awake. It sleeps after 12 hours without a visitor; GitHub starts scheduled runs late (10-12 hours for this
+# repository), but with a run every 3 hours the gaps stay well under 12 hours, so the site is up at the open.
 on:
   schedule:
-    - cron: "45 0 * * 1-5"    # 08:45 Beijing, Monday-Friday
+    - cron: "47 */3 * * 1-5"  # every 3 hours (minute 47 - off the busy top of the hour), Monday-Friday UTC
   workflow_dispatch: {}
 
 permissions:
@@ -23,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - name: Install a headless browser

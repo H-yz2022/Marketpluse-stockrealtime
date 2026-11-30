@@ -4,6 +4,9 @@ Every change to the website and the desktop app, newest first (from the project'
 
 ## 2026-11-29
 
+- **On time without outside services: the site starts the GitHub daily job; wake every 3 hours**
+  - GitHub starts this repository's scheduled runs 10-12 hours late. With a GitHub token in the app's Secrets (GITHUB_TOKEN, Actions: read and write), the website starts the daily job itself at 15:10 and 16:20 Beijing on trading days - a run started through the API begins within a minute. Without a token nothing changes. The 数据来源 page says which applies, and today's starts.
+  - The wake job now runs every 3 hours on weekdays, so even with late starts the site is visited well within its 12-hour sleep limit and is awake at the open. Workflows use checkout@v5 and setup-python@v6 (Node.js 24), which removes GitHub's Node.js 20 deprecation warning.
 - **Wake the website each weekday morning (GitHub job with a headless browser)**
   - The desktop app is no longer needed to get the day's screens on time: the website computes them itself while it is awake, but a free Streamlit app sleeps after 12 hours alone and a plain request doesn't wake it. A new workflow opens the site in a headless browser at 08:45 Beijing (Mon-Fri), presses Streamlit's wake button if it is asleep, waits for the app to answer and loads it so its scheduler starts. GitHub may start the schedule late; an outside scheduler (cron-job.org) can start it on time through workflow_dispatch.
 

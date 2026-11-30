@@ -313,3 +313,32 @@ def test_a_stale_stock_list_is_used_at_once_and_refreshed_in_the_background(tmp_
         time.sleep(0.1)
     assert fetched and realtime.universe("CN")["name"].tolist() == ["new", "b"]
 
+
+
+def test_the_site_starts_the_github_daily_job_on_time(monkeypatch):
+    from datetime import datetime
+
+    from stockrt.calendar import BJ
+    from ui import scheduler
+
+    calls = []
+    monkeypatch.setattr(scheduler.tradingdays, "is_trading_day", lambda m, d: True)
+    monkeypatch.setattr(scheduler, "dispatch_daily", lambda tok: calls.append(tok) or "started")
+    monkeypatch.setattr(scheduler.Scheduler, "_loop", lambda self: None)
+    monkeypatch.delenv("STOCKRT_DESKTOP", raising=False)
+    s = scheduler.Scheduler()
+    monkeypatch.setattr(scheduler, "github_token", lambda: None)
+    s._dispatch(datetime(2026, 11, 30, 15, 11, tzinfo=BJ))
+    assert calls == [] and s.dispatched == {}                          # no token: nothing (GitHub's schedule runs)
+    monkeypatch.setattr(scheduler, "github_token", lambda: "tok")
+    s._dispatch(datetime(2026, 11, 30, 15, 5, tzinfo=BJ))
+    assert calls == []                                                  # not yet 15:10
+    s._dispatch(datetime(2026, 11, 30, 15, 11, tzinfo=BJ))
+    s._dispatch(datetime(2026, 11, 30, 15, 20, tzinfo=BJ))
+    assert calls == ["tok"] and s.dispatched[("2026-11-30", "15:10")] == "15:11 started"   # once per slot
+    s._dispatch(datetime(2026, 11, 30, 17, 30, tzinfo=BJ))
+    assert len(calls) == 1                                              # woken after 17:20: the 16:20 slot is past
+    s._dispatch(datetime(2026, 11, 30, 16, 25, tzinfo=BJ))
+    assert len(calls) == 2
+    s._dispatch(datetime(2026, 12, 5, 15, 11, tzinfo=BJ))               # a Saturday
+    assert len(calls) == 2
