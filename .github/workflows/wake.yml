@@ -1,0 +1,35 @@
+name: Wake the website
+
+# Each weekday morning before the A-share session, open the website in a headless browser so it isn't asleep:
+# a sleeping free Streamlit app computes nothing, and its own clock runs the day's screens (09:35 to 16:12
+# Beijing) only while it is awake. One visit keeps it up for the trading day (it sleeps after 12 hours alone).
+#
+# GitHub often starts scheduled runs hours late, so the schedule below is a backup: for an on-time start, an
+# outside scheduler (e.g. cron-job.org) can start this workflow through GitHub's API ("workflow_dispatch").
+on:
+  schedule:
+    - cron: "45 0 * * 1-5"    # 08:45 Beijing, Monday-Friday
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wake-site
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install a headless browser
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: Wake the website
+        run: python scripts/wake_site.py

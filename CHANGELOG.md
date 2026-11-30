@@ -2,6 +2,11 @@
 
 Every change to the website and the desktop app, newest first (from the project's history; regenerate with `python scripts/changelog.py`).
 
+## 2026-11-29
+
+- **Wake the website each weekday morning (GitHub job with a headless browser)**
+  - The desktop app is no longer needed to get the day's screens on time: the website computes them itself while it is awake, but a free Streamlit app sleeps after 12 hours alone and a plain request doesn't wake it. A new workflow opens the site in a headless browser at 08:45 Beijing (Mon-Fri), presses Streamlit's wake button if it is asleep, waits for the app to answer and loads it so its scheduler starts. GitHub may start the schedule late; an outside scheduler (cron-job.org) can start it on time through workflow_dispatch.
+
 ## 2026-11-26
 
 - **主力暗中吸筹: checkpoints 09:35 and 13:30**
