@@ -2,6 +2,13 @@
 
 Every change to the website and the desktop app, newest first (from the project's history; regenerate with `python scripts/changelog.py`).
 
+## 2026-12-01
+
+- **实时信号: every A-share ranked for buy / sell signals every 10 minutes, with free phone alerts (ntfy)**
+  - stockrt/signals.py: rule scores out of 100 (trend 30, East Money main-fund flow 30, volume 20, position 20) for buy and sell, from the history panel plus the live snapshot; money flow fetched for the top 400 per side. Live from 09:40 every 10 minutes, fixed after the close; each session's closing top 20 per side is recorded and the page measures the top 10 against the equal-weight market (next close and 5 sessions, 0.202% costs).
+  - stockrt/alerts.py: the website pushes to an ntfy topic (NTFY_TOPIC in the app's secrets) - new entries in either top 5 with 70+ points, and new hits on 主力暗中吸筹 / 低位吸筹 / 资金选股; once per stock per list per day.
+  - Front page 实时信号 view; scheduler slots 09:40-14:50 and 15:09; the daily job saves the closing ranking.
+
 ## 2026-11-29
 
 - **On time without outside services: the site starts the GitHub daily job; wake every 3 hours**

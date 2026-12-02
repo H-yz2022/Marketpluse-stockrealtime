@@ -209,14 +209,14 @@ def test_clock_deadlines_and_retries(monkeypatch):
     t = datetime(2026, 10, 30, 15, 10, tzinfo=BJ)                # Friday
     s.tick(t)
     assert [n for n, _ in submitted] == ["accumulation", "cn_close", "dipbuy", "longterm", "themes",
-                                         "flowpicks"]             # due ones only
+                                         "flowpicks", "signals"]  # due ones only
     s.tick(t)
-    assert len(submitted) == 6                                    # running: not queued twice
+    assert len(submitted) == 7                                    # running: not queued twice
     for j in s.jobs.values():
         j.active, j.state = False, "failed"
     s.attempts = {k: v - 11 * 60 for k, v in s.attempts.items()}  # 11 minutes later: retried, forced
     s.tick(t)
-    assert len(submitted) == 12 and all(f for _, f in submitted[6:])
+    assert len(submitted) == 14 and all(f for _, f in submitted[7:])
     done.update({"accumulation", "cn_close", "dipbuy"})
     for j in s.jobs.values():                                     # finished, but 长线 still has no result
         j.active, j.state = False, "done"
@@ -258,11 +258,11 @@ def test_live_screens_are_computed_on_time_but_never_caught_up(monkeypatch):
     monkeypatch.setattr(scheduler.Scheduler, "_loop", lambda self: None)
     s = scheduler.Scheduler()
     s.tick(datetime(2026, 11, 17, 14, 5, tzinfo=BJ))            # Tuesday 14:05
-    assert {"tail_1400", "dip_1400", "accumulation"} <= set(submitted)
-    assert not {"dip_1330", "acc_0935", "tail_1430"} & set(submitted)   # missed moments are not caught up
+    assert {"tail_1400", "dip_1400", "sig_1400", "accumulation"} <= set(submitted)
+    assert not {"dip_1330", "acc_0935", "tail_1430", "sig_1350", "sig_1410"} & set(submitted)   # not caught up
     labels = [x["label"] for x in s.status(datetime(2026, 11, 17, 14, 5, tzinfo=BJ))]
     assert labels[0] == "主力暗中吸筹" and not any(" 1" in lbl or " 0" in lbl for lbl in labels[:1])
-    assert len(labels) == 8                                        # the sidebar lists only the day's fixed results
+    assert len(labels) == 9                                        # the sidebar lists only the day's fixed results
 
 
 def test_one_worker_process_runs_many_jobs_and_is_replaced_when_it_dies(tmp_path, monkeypatch):

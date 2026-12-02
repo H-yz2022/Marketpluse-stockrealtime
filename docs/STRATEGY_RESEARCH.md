@@ -111,4 +111,24 @@ These are one year of data and one set of rules: the live record decides. The ru
 - **The placebo is computed exactly** instead of with 1,000 simulated draws: the result is the same, and the live record can update it every day without storing every stock's return.
 - **"Warm" means yesterday's limit-ups are up on average at the signal time** (> 0). The plan didn't fix a threshold; 0 was chosen as the natural one before looking at the split.
 
+## 8. 实时信号 (live buy / sell ranking, added 2 Dec 2026)
+
+Every non-ST A-share gets two rule scores out of 100, every 10 minutes from 09:40 and once after the close
+(`stockrt/signals.py`; the page explains each point):
+
+- **Buy score:** trend 30 (above MA20 / MA60, MA5 above MA20, MA20 rising, near the 20-session high), main-fund flow 30
+  (today's net inflow share of turnover, ranked, plus the 3-day net inflow, East Money), volume 20 (volume ratio from
+  1 to 2.5; halved above 6), position 20 (up today but under 7%, 20-session change under 25%).
+- **Sell score:** the mirror image: below the averages and the 20-session low, net outflow, falling on heavy volume,
+  falling today and over 5 sessions.
+
+The weights were set once, before any result, and are not tuned. **Benchmark:** each session's closing top 10 on
+each side is recorded (`results/cn/signals/picks/`), bought at that close and held to the next close and 5 sessions
+later, against the equal-weight market over the same days (§3's main benchmark); the buy side pays the 0.202%
+round trip. As with the lab, nothing is concluded before 60 sessions. The record starts on 2 Dec 2026: there is no
+backtest, because the money-flow part has no whole-market history.
+
+Phone alerts (free, through ntfy; `stockrt/alerts.py`) are sent by the website for stocks newly in either top 5 with
+70 points or more, and for stocks newly on 主力暗中吸筹 / 低位吸筹 / 资金选股.
+
 *Research tooling, not investment advice.*

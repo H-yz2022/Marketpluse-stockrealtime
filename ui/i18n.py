@@ -384,3 +384,13 @@ NOTES += [
      r"traded by now\); money flow is today's so far\.",
      "实时，截至 {0}：今日成交量按全天估算（此时通常已成交全天约 {1}%）；资金流向为今日截至目前。"),
 ]
+
+NOTES += [
+    (r"Live as of (\d\d:\d\d); money flow is today's so far\.", "实时，截至 {0}；主力资金为今日截至此时的数据。"),
+    (r"Money flow \(East Money\) for ([\d,]+) of the ([\d,]+) stocks that could reach either top list\.",
+     "主力资金（东方财富）：可能进入买入或卖出前列的 {1} 只股票中有 {0} 只有数据。"),
+    (r"History panel up to (\S+); (\S+)'s close taken from today's quotes\.",
+     "历史数据截至 {0}；{1} 的收盘价取自今日行情。"),
+    (r"History up to (\S+) \(the panel isn't up to the previous session yet\)\.",
+     "历史数据只到 {0}（尚未更新到上一交易日）。"),
+]

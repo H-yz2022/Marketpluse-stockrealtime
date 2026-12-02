@@ -17,7 +17,8 @@ does the work.
    reaches five sessions back); a session rebuilt with Sina's money flow is redone once East
    Money answers again.
 5. 收盘选股 (成交量翻倍，突破压力位，换手率＞3%，站上牛熊线), 长线 (the long-term screen on closing data) and
-   主力暗中吸筹 (its 09:35 and 13:30 checkpoints, from each stock's minute money flow); then the history panel - the
+   主力暗中吸筹 (its 09:35 and 13:30 checkpoints, from each stock's minute money flow), 资金选股 and 实时信号 (the
+   closing buy / sell ranking, whose top picks are recorded for its track record); then the history panel - the
    last 130 sessions of every stock - so tomorrow's live updates download only intraday data.
 6. Rolling window: the front page's Past sessions list grows slowly (the newest 5 sessions in full, older ones
    compacted to the ranked list, up to 60 sessions); the other screens keep 5 sessions and 5 volume books (the
@@ -52,11 +53,12 @@ from stockrt import (  # noqa: E402
     longterm,
     panel,
     realtime,
+    signals,
     themes,
 )
 from stockrt.calendar import now_bj  # noqa: E402
 
-ROLLING = (longterm, accumulation, dipbuy, flowpicks)   # result folders kept to the rolling window
+ROLLING = (longterm, accumulation, dipbuy, flowpicks, signals)   # result folders kept to the rolling window
 LOG: list[dict] = []   # written to results/job_log.json, so failures are visible without GitHub access
 
 
@@ -167,6 +169,15 @@ def main() -> int:
         hits = int(flowpicks.apply_basic(res["frame"]).passes.sum())
         return f"{day}: {hits} basic+advanced; " + " ".join(res["notes"])
 
+    def signal_ranking():
+        day = checkpoint.session_day(cn_snapshot())
+        saved = signals.load(day)
+        unknown = saved is not None and any(n.startswith("Money flow unknown") for n in saved["notes"])
+        if saved is not None and saved["final"] and not unknown:
+            return f"{day} already saved"
+        res = signals.run(day, cn_snapshot())           # also records the session's closing top picks
+        return f"{day}: {res['checked']} stocks scored; " + " ".join(res["notes"])
+
     def concept_map():
         if not themes.stale(now.date()):
             return f"fresh (updated {themes.updated()}; weekly)"
@@ -195,6 +206,7 @@ def main() -> int:
     ok &= step("低位吸筹 (after the close)", dip)
     ok &= step("Concept map (weekly)", concept_map)
     ok &= step("资金选股 (after the close)", money_flow)
+    ok &= step("实时信号 (closing ranking)", signal_ranking)
     ok &= step("主力暗中吸筹 (09:35 and 13:30)", morning_accumulation)
     ok &= step("History panel (for tomorrow's live updates)", history_panel)
     ok &= step("Rolling window", lambda: f"{len(archive.prune_sessions('CN')) + len(archive.prune_sessions('HK'))} "

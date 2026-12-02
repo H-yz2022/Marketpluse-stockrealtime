@@ -50,7 +50,10 @@ def _at(hhmm: str, plus: int = 0) -> time:
 def _intraday() -> tuple[Task, ...]:
     """While the server runs during the session, each live screen is computed at its checkpoint, so it is ready
     before anyone opens it: 主力暗中吸筹 after each morning checkpoint, 尾盘选股 at 14:00 and 14:30, and 低位吸筹
-    and 资金选股 / 热点题材 every half hour. Each has 20-25 minutes to finish before it counts as missed."""
+    and 资金选股 / 热点题材 every half hour, 实时信号 every 10 minutes. Each has 20-25 minutes to finish (实时信号:
+    9) before it counts as missed."""
+    from stockrt import signals
+
     tasks = [Task(f"acc_{c.replace(':', '')}", f"主力暗中吸筹 {c}", _at(c, 2), _at(c, 22), intraday=True)
              for c in ("09:35",)]
     tasks += [Task("tail_1400", "尾盘选股 14:00", _at("14:00", 1), _at("14:00", 25), intraday=True),
@@ -59,6 +62,8 @@ def _intraday() -> tuple[Task, ...]:
               for c in ("10:00", "10:30", "11:00", "13:30", "14:00", "14:30")]
     tasks += [Task(f"fp_{c.replace(':', '')}", f"资金选股 {c}", _at(c, 3), _at(c, 25), intraday=True)
               for c in ("10:00", "10:30", "11:00", "13:30", "14:00", "14:30")]
+    tasks += [Task(f"sig_{c.replace(':', '')}", f"实时信号 {c}", _at(c), _at(c, 9), intraday=True)
+              for c in signals.slots()]
     return tuple(tasks)
 
 
@@ -69,6 +74,7 @@ TASKS = _intraday() + (
     Task("longterm", "长线", time(15, 6), time(15, 40)),
     Task("themes", "题材成分（每周）", time(15, 4), time(16, 30)),
     Task("flowpicks", "资金选股", time(15, 8), time(15, 45)),
+    Task("signals", "实时信号", time(15, 9), time(15, 45)),
     Task("close_screen", "收盘选股", time(16, 1), time(16, 20)),
     Task("hk_close", "港股 16:00", time(16, 12), time(16, 40), mkt="HK"),
 )
@@ -102,8 +108,12 @@ def dispatch_daily(token: str) -> str:
 
 
 def _done(t: Task, day: date) -> bool:
-    from stockrt import accumulation, archive, dipbuy, flowpicks, longterm, themes
+    from stockrt import accumulation, archive, dipbuy, flowpicks, longterm, signals, themes
 
+    if t.name == "signals" or t.name.startswith("sig_"):
+        res = signals.load(day)
+        return res is not None and (bool(res["final"]) or (t.name != "signals" and
+                                                           (res["computed"] or "") >= f"{day} {t.start:%H:%M}"))
     if t.name == "themes":
         return not themes.stale(day)             # weekly: done while the saved map is under 7 days old
     if t.name == "flowpicks":
@@ -157,6 +167,13 @@ def _submit(t: Task, day: date, force: bool):
     r, w = job_runner(), checkpoint.WORKERS
     if t.name == "themes":
         return r.submit(themes_key(day), "themes", {}, force=force)
+    if t.name == "signals" or t.name.startswith("sig_"):
+        from stockrt import signals
+        from stockrt.calendar import now_bj
+        from ui.signals_view import signals_key
+
+        part = "close" if t.name == "signals" else signals.bucket(now_bj())
+        return r.submit(signals_key(day, part), "signals", {"day": str(day)}, force=force)
     if t.name == "flowpicks" or t.name.startswith("fp_"):
         from stockrt import flowpicks
         from stockrt.calendar import now_bj
@@ -292,13 +309,13 @@ class Scheduler:
         if os.environ.get("STOCKRT_DESKTOP") == "1":
             # On the website the daily GitHub job keeps the results folder to its rolling window; a desktop copy
             # that can't reach GitHub has to do it for the results it computes itself.
-            from stockrt import accumulation, archive, dipbuy, flowpicks, longterm
+            from stockrt import accumulation, archive, dipbuy, flowpicks, longterm, signals
 
             for mkt in ("CN", "HK"):
                 archive.prune_sessions(mkt)
             archive.prune_volumes("CN")
             archive.prune_screens()
-            for m in (longterm, accumulation, dipbuy, flowpicks):
+            for m in (longterm, accumulation, dipbuy, flowpicks, signals):
                 m.prune()
 
     @property

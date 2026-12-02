@@ -98,6 +98,7 @@ def job_runner() -> jobs.ProcessRunner:
 
 FRONT_VIEWS = {
     "tail": ("尾盘选股", "Late-session"),
+    "sig": ("实时信号", "Live signals"),
     "acc": ("主力暗中吸筹", "Quiet accumulation"),
     "dip": ("低位吸筹", "Buy the dip"),
     "flow": ("资金选股", "Money flow"),
@@ -112,7 +113,11 @@ def _other_view(view: str) -> None:
     """One screen per visit: only the chosen one loads its data."""
     from ui import screens_view
 
-    if view == "acc":
+    if view == "sig":
+        from ui import signals_view
+
+        signals_view.render()
+    elif view == "acc":
         screens_view.accumulation_section()
     elif view == "dip":
         screens_view.dipbuy_section()

@@ -11,12 +11,16 @@ Tasks:
     accumulation   主力暗中吸筹 at the checkpoints reached so far
     longterm       长线 on the closing data
     dipbuy         低位吸筹 - live during the session, fixed after the close
-    flowpicks      资金选股 (basic / advanced and hot-theme versions) on the closing data
+    flowpicks      资金选股 (basic / advanced and hot-theme versions) - live during the session, fixed after it
+    signals        实时信号 - every A-share scored for buy / sell signals, every 10 minutes and after the close
     themes         the concept map (which companies are in each concept), refreshed weekly
     close_screen   收盘选股 (16:00)
     lab_today      Strategy lab: today's signals
     cn_close       the A-share close: volume book + front page
     sync           download the newly published results
+
+The live screens also send phone alerts (stockrt.alerts) for stocks new on their lists, when the website has an
+ntfy topic in its secrets.
 """
 
 from __future__ import annotations
@@ -57,6 +61,15 @@ def _day(a: dict) -> date:
     return date.fromisoformat(a["day"])
 
 
+def _alert(fn, *args) -> str:
+    """Send a run's phone alerts; never fails the run that computed the list."""
+    try:
+        out = fn(*args)
+        return f" · alerts: {out}" if out else ""
+    except Exception as e:  # noqa: BLE001
+        return f" · alerts failed: {type(e).__name__}"
+
+
 def frontpage(a: dict, progress) -> str:
     from . import archive, checkpoint, realtime
     from .screener import ScreenParams
@@ -84,7 +97,14 @@ def accumulation(a: dict, progress) -> str:
     acc.save_partial(res)
     if cps == acc.CHECKPOINTS:
         acc.save(res)
-    return f"{len(res['frame'])} of {res['candidates']}"
+    sent = ""
+    if res["frame"] is not None and not res["frame"].empty:
+        from . import alerts
+
+        hit = acc.apply(res["frame"], cps)
+        hit = hit[hit["hits"] > 0].assign(pct_change=lambda d: d[f"pct_{cps[-1]}"])
+        sent = _alert(alerts.screen_alerts, "acc", _day(a), hit, ("主力暗中吸筹", "Quiet accumulation"), cps[-1])
+    return f"{len(res['frame'])} of {res['candidates']}" + sent
 
 
 def longterm(a: dict, progress) -> str:
@@ -106,8 +126,12 @@ def dipbuy(a: dict, progress) -> str:
     if checkpoint.session_day(snap) != _day(a):
         raise RuntimeError("the quotes have moved on to another session")
     res = dip.run(_day(a), snap, progress, workers=a.get("workers", 12))
-    return (f"{int(dip.apply(res['frame']).passes.sum())} of {res['shortlisted']} shortlisted"
-            f" (money flow: {res.get('flow_sources', '?')})")
+    from . import alerts
+
+    hits = dip.apply(res["frame"])
+    hits = hits[hits["passes"]]
+    sent = _alert(alerts.screen_alerts, "dip", _day(a), hits, ("低位吸筹", "Buy the dip"), res["computed"][-5:])
+    return f"{len(hits)} of {res['shortlisted']} shortlisted (money flow: {res.get('flow_sources', '?')})" + sent
 
 
 def flowpicks(a: dict, progress) -> str:
@@ -118,7 +142,25 @@ def flowpicks(a: dict, progress) -> str:
     if checkpoint.session_day(snap) != _day(a):
         raise RuntimeError("the quotes have moved on to another session")
     res = fp.run(_day(a), snap, progress, workers=a.get("workers", 12))
-    return f"{int(fp.apply_basic(res['frame']).passes.sum())} basic+advanced; " + " ".join(res["notes"])
+    from . import alerts
+
+    hits = fp.apply_basic(res["frame"])
+    hits = hits[hits["passes"]]
+    sent = _alert(alerts.screen_alerts, "flow", _day(a), hits, ("资金选股", "Money-flow picks"), res["computed"][-5:])
+    return f"{len(hits)} basic+advanced; " + " ".join(res["notes"]) + sent
+
+
+def signals(a: dict, progress) -> str:
+    from . import alerts, checkpoint, realtime
+    from . import signals as sig
+
+    progress(0.02, "下载全市场行情 · Downloading the market snapshot")
+    snap = realtime.market_snapshot("CN")
+    if checkpoint.session_day(snap) != _day(a):
+        raise RuntimeError("the quotes have moved on to another session")
+    res = sig.run(_day(a), snap, progress)
+    sent = _alert(lambda: "; ".join(alerts.signal_alerts(res)))
+    return f"{res['checked']} stocks scored; " + " ".join(res["notes"]) + sent
 
 
 def themes(a: dict, progress) -> str:
@@ -178,7 +220,7 @@ def selftest(a: dict, progress) -> str:
 
 
 TASKS = {"selftest": selftest, "frontpage": frontpage, "accumulation": accumulation, "longterm": longterm,
-         "dipbuy": dipbuy, "flowpicks": flowpicks, "themes": themes,
+         "dipbuy": dipbuy, "flowpicks": flowpicks, "themes": themes, "signals": signals,
          "close_screen": close_screen, "lab_today": lab_today, "cn_close": cn_close, "sync": sync}
 
 
