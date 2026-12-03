@@ -4,6 +4,7 @@ Every change to the website and the desktop app, newest first (from the project'
 
 ## 2026-12-02
 
+- **热点题材: remove the 军工 quick pick**
 - **热点题材: quick picks for 华为昇腾, 低空经济 and 军工**
   - 华为昇腾 is East Money's single concept (70 companies); 低空经济 combines 低空经济, 飞行汽车(eVTOL), 无人机 and 通用航空 (about 500); 军工 combines 军工, 军民融合 and 航天航空 (about 500). A leading theme that is already a fixed pick isn't listed twice.
 

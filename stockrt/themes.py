@@ -39,7 +39,6 @@ PRESETS = {
     "robot": (("机器人", "Robotics"), ["机器人概念", "人形机器人", "机器人执行器", "减速器"]),
     "ascend": (("华为昇腾", "Huawei Ascend"), ["华为昇腾"]),
     "lowalt": (("低空经济", "Low-altitude economy"), ["低空经济", "飞行汽车(eVTOL)", "无人机", "通用航空"]),
-    "defense": (("军工", "Military industry"), ["军工", "军民融合", "航天航空"]),
 }
 DEFAULT = ["算力概念"]
 
