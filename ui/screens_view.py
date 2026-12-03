@@ -563,11 +563,15 @@ def hot_section() -> None:
 
     st.markdown(f"**{t('选择题材', 'Choose themes')}**")
     picks = {k: t(*v[0]) for k, v in themes.PRESETS.items()}
-    picks |= {f"hot:{b}": b for b in hot["board"].head(5)}
+    # a leading theme that is already a fixed pick (低空经济, 军工 ...) isn't listed twice
+    fixed = {v[0][0] for v in themes.PRESETS.values()} | {v[1][0] for v in themes.PRESETS.values() if len(v[1]) == 1}
+    picks |= {f"hot:{b}": b for b in [b for b in hot["board"] if b not in fixed][:5]}
     st.pills(t("快速选择", "Quick picks"), list(picks), format_func=picks.get, key="hot_preset", on_change=_set_preset,
-             help=t("AI 算力与机器人各包含几个相关概念；其余为今日领涨题材。",
-                    "AI computing power and robotics each combine a few related concepts; the others are today's "
-                    "leading themes."))
+             help=t("前五个为固定题材（AI 算力、机器人、低空经济、军工各包含几个相关概念，华为昇腾为单一概念）；"
+                    "其余为今日领涨题材。",
+                    "The first five are fixed themes (AI computing power, robotics, the low-altitude economy and "
+                    "military industry each combine a few related concepts; Huawei Ascend is one concept); the others "
+                    "are today's leading themes."))
     if "hot_boards" not in st.session_state:
         st.session_state.hot_boards = [b for b in themes.DEFAULT if b in sizes]
     lead = list(hot["board"])
