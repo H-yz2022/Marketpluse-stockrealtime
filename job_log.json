@@ -1,0 +1,1070 @@
+[
+ {
+  "at": "2026-12-26 00:45",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 4,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 2,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-25"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-25 23:40",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-25"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-25 23:38",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 5,
+    "result": "2026-12-25: 5362 stocks scored; Money flow (East Money) for 800 of the 800 stocks that could reach either top list."
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-25"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-25 23:09",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 2,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 32,
+    "result": "2026-12-25: 5362 stocks scored; Money flow (East Money) for 0 of the 800 stocks that could reach either top list. Money flow unknown for 800 stocks (no answer from East Money)."
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-25 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-25"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-25 22:51",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "/home/runner/work/Marketpluse-stockrealtime/Marketpluse-stockrealtime/results/cn/volumes/2026-12-25.parquet"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 24,
+    "result": "2026-12-25 checkpoints ['14:00', '14:30', '15:00']"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 465,
+    "result": "{'recorded': ['2026-12-25'], 'new_picks': 290, 'filled': 536}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 3,
+    "result": "2026-12-25: 6 of 94"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 20,
+    "result": "2026-12-25: 0 of 188"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 16,
+    "result": "2026-12-25: 0 of 2433"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 40,
+    "result": "2026-12-25: 55 basic+advanced; 3- and 5-day money flow: eastmoney 1,090 · eastmoney history 100 (of 1,190 stocks above MA20)."
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 23,
+    "result": "2026-12-25: 5362 stocks scored; Money flow (East Money) for 0 of the 800 stocks that could reach either top list. Money flow unknown for 800 stocks (no answer from East Money)."
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 63,
+    "result": "2026-12-25: 34 of 550"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 75,
+    "result": "/home/runner/work/Marketpluse-stockrealtime/Marketpluse-stockrealtime/results/cn/panel.parquet"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 1 volume books and 3 screen files, 8 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-25 00:43",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 3,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-24"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-24 23:39",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-24"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-24 23:37",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 3,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 11,
+    "result": "2026-12-24: 5360 stocks scored; Money flow (East Money) for 800 of the 800 stocks that could reach either top list."
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-24"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-24 23:06",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 9,
+    "result": "2026-12-24: 0 of 1197"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 17,
+    "result": "2026-12-24: 50 basic+advanced; 3- and 5-day money flow: eastmoney 1,872 (of 1,872 stocks above MA20)."
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 25,
+    "result": "2026-12-24: 5360 stocks scored; Money flow (East Money) for 0 of the 800 stocks that could reach either top list. Money flow unknown for 800 stocks (no answer from East Money)."
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-24 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-24"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-24 23:02",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "/home/runner/work/Marketpluse-stockrealtime/Marketpluse-stockrealtime/results/cn/volumes/2026-12-24.parquet"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 22,
+    "result": "2026-12-24 checkpoints ['14:00', '14:30', '15:00']"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 3,
+    "result": "2026-12-24 checkpoints ['15:00', '15:30', '16:00']"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 511,
+    "result": "{'recorded': ['2026-12-24'], 'new_picks': 162, 'filled': 662}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 3,
+    "result": "2026-12-24: 11 of 85"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 21,
+    "result": "2026-12-24: 1 of 133"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 19,
+    "result": "2026-12-24: 0 of 1198"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 214,
+    "result": "2026-12-24: 21 basic+advanced; 3- and 5-day money flow: eastmoney history 872 (of 1,872 stocks above MA20). Money flow unknown for 1,000 stocks (no answer from East Money)."
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 20,
+    "result": "2026-12-24: 5359 stocks scored; Money flow (East Money) for 0 of the 800 stocks that could reach either top list. Money flow unknown for 800 stocks (no answer from East Money)."
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 78,
+    "result": "2026-12-24: 85 of 910"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 83,
+    "result": "/home/runner/work/Marketpluse-stockrealtime/Marketpluse-stockrealtime/results/cn/panel.parquet"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 1 volume books and 3 screen files, 8 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-24 00:48",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 2,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-23"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ },
+ {
+  "at": "2026-12-23 23:45",
+  "steps": [
+   {
+    "step": "Volume book",
+    "ok": true,
+    "seconds": 3,
+    "result": "already saved"
+   },
+   {
+    "step": "Front page, A-shares",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "Front page, Hong Kong",
+    "ok": true,
+    "seconds": 1,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "Strategy lab",
+    "ok": true,
+    "seconds": 1,
+    "result": "{'recorded': [], 'filled': 0, 'note': 'up to date'}"
+   },
+   {
+    "step": "Catch up missed sessions",
+    "ok": true,
+    "seconds": 0,
+    "result": "none missing"
+   },
+   {
+    "step": "After-close screen (16:00)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to date"
+   },
+   {
+    "step": "长线 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "低位吸筹 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "Concept map (weekly)",
+    "ok": true,
+    "seconds": 0,
+    "result": "fresh (updated 2026-12-22; weekly)"
+   },
+   {
+    "step": "资金选股 (after the close)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "实时信号 (closing ranking)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "主力暗中吸筹 (09:35 and 13:30)",
+    "ok": true,
+    "seconds": 0,
+    "result": "2026-12-23 already saved"
+   },
+   {
+    "step": "History panel (for tomorrow's live updates)",
+    "ok": true,
+    "seconds": 0,
+    "result": "up to 2026-12-23"
+   },
+   {
+    "step": "Rolling window",
+    "ok": true,
+    "seconds": 0,
+    "result": "0 session files, 0 volume books and 0 screen files, 0 other files removed"
+   }
+  ]
+ }
+]
