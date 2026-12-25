@@ -156,24 +156,37 @@ def features(snap: pd.DataFrame, day: date, notes: list[str] | None = None) -> p
     return d
 
 
-def flows(codes: list[str]) -> pd.DataFrame:
-    """Today's main-fund net inflow, its share of turnover and the 3-day net inflow (East Money, 100 a batch,
-    fetched patiently - eastmoney.gather). Stocks it doesn't answer for are left out: unknown."""
+def flows(codes: list[str], day: date | None = None) -> pd.DataFrame:
+    """Today's main-fund net inflow, its share of turnover and the 3-day net inflow, with a `source` column.
+
+    East Money's (100 a batch, fetched patiently - eastmoney.gather; stocks it doesn't answer for are left out:
+    unknown). When it answers for too few (it refuses the website's server), Sina's figures for all of them
+    instead - never a mix (stockrt.sinaflow; `day` is needed for Sina's earlier sessions)."""
+    from . import sinaflow
     from .sources import eastmoney
 
-    cols = ["code", "main_net", "main_ratio", "main_net3"]
+    cols = ["code", "main_net", "main_ratio", "main_net3", "source"]
 
     def batch(chunk: list[str]) -> list[dict]:
         data = eastmoney.push_patient("/api/qt/ulist.np/get", {
             "fltt": 2, "secids": ",".join(em_secid(c) for c in chunk), "fields": "f12,f13,f62,f184,f267"})
         num = lambda d, k: d.get(k) if isinstance(d.get(k), (int, float)) else None  # noqa: E731
         return [{"code": from_em_secid(f"{d['f13']}.{d['f12']}"), "main_net": num(d, "f62"),
-                 "main_ratio": num(d, "f184"), "main_net3": num(d, "f267")}
+                 "main_ratio": num(d, "f184"), "main_net3": num(d, "f267"), "source": "eastmoney"}
                 for d in data.get("diff") or [] if num(d, "f62") is not None]
 
     chunks = [codes[i:i + FLOW_CHUNK] for i in range(0, len(codes), FLOW_CHUNK)]
     rows, _ = eastmoney.gather(chunks, batch, sleep=time_mod.sleep)
-    return pd.DataFrame(rows, columns=cols).drop_duplicates("code") if rows else pd.DataFrame(columns=cols)
+    em = pd.DataFrame(rows, columns=cols).drop_duplicates("code") if rows else pd.DataFrame(columns=cols)
+    if day is not None and sinaflow.use_instead(len(codes), len(em)):
+        try:
+            s = sinaflow.multi_day(codes, day)
+        except http.SourceUnavailable as e:
+            log.info("sina money flow unavailable too: %s", e)
+            return em
+        return pd.DataFrame({"code": s["code"], "main_net": s["main_net"], "main_ratio": s["main_net_ratio"],
+                             "main_net3": s["main_net3"], "source": "sina"}).reset_index(drop=True)
+    return em
 
 
 # --------------------------------------------------------------------------- scores
@@ -291,24 +304,30 @@ def run(day: date, snap: pd.DataFrame, progress: Callable[[float, str], None] | 
                               + pre.nsmallest(FLOW_TOP, "sell_rank")["code"].tolist()))
     if progress:
         progress(0.3, f"主力资金 · Main-fund flow for {len(cand)} leading stocks")
-    f = flows(cand)
+    f = flows(cand, day)
+    src = "Sina" if (f["source"] == "sina").any() else "East Money"
     if live and cand and len(f) < 0.5 * len(cand):
         # Ranked without money flow, a third of the points would be missing: keep the last ranking and retry.
-        raise http.SourceUnavailable(f"East Money answered for only {len(f)} of {len(cand)} stocks' money flow; "
+        raise http.SourceUnavailable(f"{src} answered for only {len(f)} of {len(cand)} stocks' money flow; "
                                      "keeping the last ranking and retrying shortly")
-    d = score(d.merge(f, on="code", how="left"))
+    d = score(d.merge(f.drop(columns="source"), on="code", how="left"))
     tags = screen_tags(day)
     d["tags"] = [tags.get(c, "") for c in d["code"]]
     if live:
         notes.append(f"Live as of {now:%H:%M}; money flow is today's so far.")
-    notes.append(f"Money flow (East Money) for {len(f):,} of the {len(cand):,} stocks that could reach either top "
-                 "list.")
+    if src == "Sina":
+        from . import sinaflow
+
+        notes.append(sinaflow.note(len(cand), len(f)))
+    else:
+        notes.append(f"Money flow (East Money) for {len(f):,} of the {len(cand):,} stocks that could reach either "
+                     "top list.")
     if len(f) < 0.9 * len(cand):
-        notes.append(f"Money flow unknown for {len(cand) - len(f):,} stocks (no answer from East Money).")
+        notes.append(f"Money flow unknown for {len(cand) - len(f):,} stocks (no answer from {src}).")
     res = {"day": day, "frame": d.reindex(columns=KEEP), "notes": notes, "checked": len(d),
            "flow_checked": len(cand), "computed": now.strftime("%Y-%m-%d %H:%M"), "final": not live}
     save(res)
-    if not live:
+    if not live and src != "Sina":     # the track record is East Money's: the GitHub job records a Sina-ranked day
         record(res)
     return res
 

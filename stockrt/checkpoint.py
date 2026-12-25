@@ -664,6 +664,10 @@ def _assemble(out: dict, rows: pd.DataFrame, quotes: dict, p: ScreenParams, idx:
     elif (rows["flow_at"] == "end of day").any():
         out["notes"].append(f"Main-fund flow at {early} isn't available for this session from your network; "
                             "the session's end-of-day net inflow is used instead (confidence: medium).")
+    if "flow_source" in rows and (rows["flow_source"] == "sina").any():
+        n = rows.loc[rows["flow_source"] == "sina", "code"].nunique()
+        out["notes"].append(f"Main-fund flow for {n} stocks is Sina's (East Money didn't answer): extra-large orders "
+                            "only, a different measure.")
     if idx == {}:
         out["notes"].append(f"{spec.index_name} minute data unavailable - 'beats the market' could not be checked.")
     _save_finished(out, p, reached, spec)
@@ -881,6 +885,7 @@ def _attach_flow(rows: pd.DataFrame, day: date, spec: MarketSpec = CN) -> pd.Dat
             mask = rows["main_net"].isna() & rows["code"].isin(m.index)
             rows.loc[mask, "main_net"] = rows.loc[mask, "code"].map(m)
             rows.loc[mask, "flow_at"] = "end of day"
+            rows.loc[mask, "flow_source"] = rows.loc[mask, "code"].map(eod.set_index("code")["source"])
             # At 15:00 (the close) an end-of-day flow IS the checkpoint value.
             closed = day < now_bj().date() or now_bj().time() >= _hhmm(spec.close)
             at_close = mask & (rows["checkpoint"] == spec.close) & closed

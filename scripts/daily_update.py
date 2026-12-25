@@ -54,6 +54,7 @@ from stockrt import (  # noqa: E402
     panel,
     realtime,
     signals,
+    sinaflow,
     themes,
 )
 from stockrt.calendar import now_bj  # noqa: E402
@@ -103,6 +104,7 @@ def main() -> int:
                     help="only rebuild this past A-share session for the front page (one of the last five)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    sinaflow.ALLOWED = False    # the published lists and the Strategy lab are East Money's (it answers here)
     if args.backfill:
         res = checkpoint.backfill(args.backfill)
         print(f"{args.backfill}: checkpoints {list(res['frames'])}; " + " ".join(res["notes"]))

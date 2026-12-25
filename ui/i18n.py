@@ -380,6 +380,14 @@ NOTES += [
      "近3日 / 近5日主力资金来源：{0}（共查询站上20日均线的 {1} 只股票）。"),
     (r"Money flow unknown for ([\d,]+) stocks \(no answer from East Money(?: or Sina)?\)\.",
      "{0} 只股票的资金流向未知（东方财富无响应）。"),
+    (r"Money flow unknown for ([\d,]+) stocks \(no answer from Sina\)\.", "{0} 只股票的资金流向未知（新浪无响应）。"),
+    (r"Money flow from Sina for ([\d,]+) of ([\d,]+) stocks \(East Money didn't answer this server\): Sina's "
+     r"extra-large orders, a different measure from East Money's 主力 - the fixed list after the close is East "
+     r"Money's\.",
+     "东方财富未响应本服务器，{1} 只股票中有 {0} 只的资金流向取自新浪（新浪的超大单净流入，与东方财富的主力口径不同；"
+     "收盘后的固定结果仍以东方财富为准）。"),
+    (r"Main-fund flow for (\d+) stocks is Sina's \(East Money didn't answer\): extra-large orders only, a "
+     r"different measure\.", "{0} 只股票的主力资金取自新浪（东方财富无响应）：仅超大单，口径不同。"),
     (r"Live as of (\S+): today's volume projected to a full day \(about (\d+)% of a day's volume is usually "
      r"traded by now\); money flow is today's so far\.",
      "实时，截至 {0}：今日成交量按全天估算（此时通常已成交全天约 {1}%）；资金流向为今日截至目前。"),

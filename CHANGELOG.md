@@ -2,6 +2,12 @@
 
 Every change to the website and the desktop app, newest first (from the project's history; regenerate with `python scripts/changelog.py`).
 
+## 2026-12-25
+
+- **Money flow from Sina when East Money refuses the website (in session)**
+  - East Money's money-flow servers refuse the website's cloud server: on 25 Dec 2026 every in-session run of 实时信号, 资金选股 and 低位吸筹 got 0 answers (of 800-1,900), so all of them failed from 09:50 to 14:50 and no alerts went out. Now, when East Money answers for under 90% of a list's stocks, the whole list uses Sina's figures instead (stockrt/sinaflow.py) - never a mix of the two, since they measure different things: today from Sina's whole-market ranking (one pass of ~65 pages, ~20 s, shared by the jobs for 5 minutes), earlier sessions from its per-stock history (fetched once a day and cached). Sina's figure is extra-large orders only, so its numbers run smaller than East Money's 主力. Checked on 25 Dec's real data with East Money refused: 实时信号 800/800 (66 s the first run, 18 s after), 资金选股 1,186/1,190, 低位吸筹 28/28.
+  - The notes on each page say when Sina was used. The GitHub daily job, whose published lists replace the website's after each close, and the Strategy lab stay East Money only, and a closing ranking made on Sina's figures is not added to the signals track record.
+
 ## 2026-12-02
 
 - **热点题材: remove the 军工 quick pick**

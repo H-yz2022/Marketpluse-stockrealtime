@@ -17,6 +17,9 @@ def offline_calendars(monkeypatch):
     monkeypatch.setattr(tradingdays, "fetch_cn_month", no_network)
     monkeypatch.setattr(tradingdays, "fetch_hk_holidays", no_network)
     monkeypatch.setattr(tradingdays.storage, "load_json", lambda *a, **k: None)
+    from stockrt import sinaflow
+
+    monkeypatch.setattr(sinaflow, "ALLOWED", False)    # East Money only unless a test turns Sina's stand-in on
     tradingdays._mem.clear()
     yield
     tradingdays._mem.clear()

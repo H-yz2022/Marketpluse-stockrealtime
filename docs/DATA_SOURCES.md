@@ -169,7 +169,7 @@ with the real values.
 
 | Feature | Primary | Fallback |
 |---|---|---|
-| Main-fund flow | East Money batch | Sina per stock (mainland only) |
+| Main-fund flow | East Money batch | On the website, when East Money answers for under 90% of a list: Sina for the whole list (`stockrt/sinaflow.py`: today from the whole-market ranking `MoneyFlow.ssl_bkzj_ssggzj`, earlier sessions from `ssl_qsfx_zjlrqs`, both extra-large orders `r0`). Never mixed in one list; never on the GitHub job or the Strategy lab. |
 | Adjustment factors | Sina (cached 12 h) | stale cache, then Tencent dividend text |
 | Stock lists | Sina (cached 12 h on disk) | stale list |
 | Daily bars | Tencent, cached on disk and topped up every 60 s while trading | cached bars |

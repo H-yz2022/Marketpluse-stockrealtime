@@ -93,16 +93,19 @@ def market_snapshot(mkt: str = "CN") -> pd.DataFrame:
 FLOW_CHUNK = 100                # symbols per East Money batch request
 
 
-def main_flow(codes: list[str], workers: int = 8) -> pd.DataFrame:
-    """Today's main-fund (large + extra-large order) net inflow per symbol - East Money's figure only.
+def main_flow(codes: list[str], workers: int = 8, sina_ok: bool = True) -> pd.DataFrame:
+    """Today's main-fund net inflow per symbol: East Money's (large + extra-large orders), or - when it answers
+    for too few of the A-shares asked - Sina's for all of them (stockrt.sinaflow; never a mix of the two).
 
-    Fetched 100 symbols per request, patiently (eastmoney.gather: refused batches are retried). The symbols East
-    Money still doesn't answer for are left out - unknown, so a rule that needs them reads as unmet. Until 26 Nov
-    2026 Sina filled those gaps, but Sina measures something else: on the 30 most-traded A-shares that day the two
-    agreed on the direction of the flow for only 18, with a correlation of 0.14, and on "inflow above CNY 30
-    million" for 11 of 26 (600410: East Money -175M, Sina +428M) - one list mixed two measures. `workers` is kept
-    for callers; East Money is asked three batches at a time.
+    East Money is fetched 100 symbols per request, patiently (eastmoney.gather: refused batches are retried). The
+    two measure different things (on the 30 most-traded A-shares on 26 Nov 2026 they agreed on the direction for
+    only 18, correlation 0.14), so a list takes one source: East Money's if it answers for EM_ENOUGH of the
+    stocks (the rest unknown, a rule that needs them reads as unmet), else Sina's - which the website needs: East
+    Money refuses its server all day (25 Dec 2026: 0 of 800). The `source` column says which. sina_ok=False (the
+    Strategy lab) and the GitHub job (sinaflow.ALLOWED off) keep East Money only. `workers` is kept for callers.
     """
+    from . import sinaflow
+
     cols = ["code", "main_net", "main_net_ratio", "xl_net", "l_net", "retail_net", "source"]
     if not codes:
         return pd.DataFrame(columns=cols)
@@ -112,9 +115,19 @@ def main_flow(codes: list[str], workers: int = 8) -> pd.DataFrame:
                  if isinstance(r, pd.DataFrame) and not r.empty]
         return pd.concat(parts, ignore_index=True).drop_duplicates("code") if parts else pd.DataFrame(columns=cols)
     rows, refused = eastmoney.gather(chunks, eastmoney.flow_rows)
+    em = pd.DataFrame(rows, columns=cols).drop_duplicates("code") if rows else pd.DataFrame(columns=cols)
+    a_shares = [c for c in codes if c[:2] in ("sh", "sz", "bj")]
+    if sina_ok and sinaflow.use_instead(len(a_shares), int(em["code"].isin(a_shares).sum())):
+        try:
+            sn = sinaflow.main_flow(a_shares).reindex(columns=cols)
+        except http.SourceUnavailable as e:
+            log.info("sina money flow unavailable too: %s", e)
+        else:
+            log.info("eastmoney answered %d of %d A-shares: Sina's flow for the list", len(em), len(a_shares))
+            return pd.concat([em[~em["code"].isin(a_shares)], sn], ignore_index=True).reindex(columns=cols)
     if refused:
         log.info("eastmoney refused %d of %d flow batches; those symbols stay unknown", len(refused), len(chunks))
-    return pd.DataFrame(rows, columns=cols).drop_duplicates("code") if rows else pd.DataFrame(columns=cols)
+    return em
 
 
 def sources(df: pd.DataFrame) -> str:

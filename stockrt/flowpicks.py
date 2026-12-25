@@ -12,7 +12,9 @@ How each condition is read (every threshold can be changed on the page):
                           today included - during the session, today so far (East Money's 5日 / 3日主力净额; after
                           the close, the stocks its batch request doesn't answer for are summed from East Money's
                           own daily history - the same definition. Sina's figures are not mixed in: its order
-                          buckets differ, e.g. 贵州茅台 on 23 Nov 2026: Sina -832M, East Money +469M)
+                          buckets differ, e.g. 贵州茅台 on 23 Nov 2026: Sina -832M, East Money +469M. When
+                          East Money answers the website for too few, the whole list uses Sina's instead -
+                          stockrt.sinaflow; the fixed list published after the close is East Money's)
     大单净流入占比 > 5%     that 3-day main-fund net inflow as a share of the 3 sessions' turnover (East Money's
                           3日主力净占比)
     站稳20日均线           today's close above the average of the last 20 closes (today's included)
@@ -140,7 +142,11 @@ def flows(codes: list[str], day: date, amount3: dict[str, float], workers: int =
     Its batch figures first (100 stocks a request, fetched patiently - eastmoney.gather). After the close, the
     stocks it still doesn't answer for are summed from its per-stock daily history (another server, same figures:
     the 3-day number is exactly the last 3 daily ones). During the session that history stops at yesterday, so
-    those stocks stay unknown rather than mixing in another source's figures."""
+    those stocks stay unknown rather than mixing in another source's figures.
+
+    When the batch answers for too few (East Money refuses the website's server), Sina's figures for all of them
+    instead - never a mix (stockrt.sinaflow); the GitHub job keeps East Money only."""
+    from . import sinaflow
     from .sources import eastmoney
 
     cols = ["code", "main_net3", "main_ratio3", "main_net5", "main_ratio5", "flow_source"]
@@ -167,6 +173,17 @@ def flows(codes: list[str], day: date, amount3: dict[str, float], workers: int =
                 "main_net5": float(f["main_net"].tail(5).sum()) if len(f) >= 5 else None, "main_ratio5": None,
                 "flow_source": "eastmoney history"}
 
+    if sinaflow.use_instead(len(codes), len(have)):
+        try:
+            sn = sinaflow.multi_day(codes, day)
+        except http.SourceUnavailable:
+            sn = None
+        if sn is not None:
+            a3 = sn["code"].map(amount3)
+            return pd.DataFrame({"code": sn["code"], "main_net3": sn["main_net3"],
+                                 "main_ratio3": 100 * sn["main_net3"].astype(float) / a3.where(a3 > 0),
+                                 "main_net5": sn["main_net5"], "main_ratio5": None, "flow_source": "sina"},
+                                columns=cols).dropna(subset=["main_net3"]).reset_index(drop=True)
     missing = [c for c in codes if c not in have]
     if missing and not live:
         rows += [r for r in http.pmap(one, missing, workers=workers) if isinstance(r, dict)]
@@ -210,13 +227,19 @@ def run(day: date, snap: pd.DataFrame, progress: Callable[[float, str], None] | 
     if live and above and len(f) < 0.5 * len(above):
         # A live list with most money flow unknown would show nothing - keep the last good one (the page falls
         # back to it) and let the scheduler retry in 10 minutes. East Money throttles some servers for a while.
-        raise http.SourceUnavailable(f"East Money answered for only {len(f)} of {len(above)} stocks' money flow; "
-                                     "keeping the last list and retrying shortly")
+        raise http.SourceUnavailable(f"Neither East Money nor Sina answered for most stocks' money flow ({len(f)} "
+                                     f"of {len(above)}); keeping the last list and retrying shortly")
     d = d.merge(f, on="code", how="left")
     src = " · ".join(f"{s} {n:,}" for s, n in f["flow_source"].value_counts().items()) if not f.empty else "none"
     notes.append(f"3- and 5-day money flow: {src} (of {len(above):,} stocks above MA20).")
+    sina = bool((f["flow_source"] == "sina").any())
+    if sina:
+        from . import sinaflow
+
+        notes.append(sinaflow.note(len(above), len(f)))
     if len(f) < 0.9 * len(above):
-        notes.append(f"Money flow unknown for {len(above) - len(f):,} stocks (no answer from East Money).")
+        notes.append(f"Money flow unknown for {len(above) - len(f):,} stocks (no answer from "
+                     f"{'Sina' if sina else 'East Money'}).")
     keep = ["code", "name", "price", "pct_change", "ma20", "above_ma20_pct", "chg20", "chg3", "vol3_change",
             "main_net3", "main_ratio3", "main_net5", "main_ratio5", "float_mcap", "turnover_rate", "amount",
             "flow_source"]

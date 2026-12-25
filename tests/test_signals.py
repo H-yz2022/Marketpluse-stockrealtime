@@ -105,18 +105,18 @@ def test_run_saves_records_and_keeps_the_last_live_ranking_without_money_flow(re
     feats = _frame().drop(columns=["main_net", "main_ratio", "main_net3"]).assign(
         prev_close=10.0, volume=1e6, amount=1e7, turnover_rate=1.0, float_mcap=5e9, above_ma20_pct=1.0)
     monkeypatch.setattr(signals, "features", lambda snap, day, notes: feats.copy())
-    flow = _frame()[["code", "main_net", "main_ratio", "main_net3"]]
-    monkeypatch.setattr(signals, "flows", lambda codes: flow)
+    flow = _frame()[["code", "main_net", "main_ratio", "main_net3"]].assign(source="eastmoney")
+    monkeypatch.setattr(signals, "flows", lambda codes, day=None: flow)
     snap = pd.DataFrame({"time": [pd.Timestamp(f"{DAY} 15:00")]})
     res = signals.run(DAY, snap, now=datetime(2026, 12, 2, 15, 9, tzinfo=BJ))
     assert res["final"] and signals.load(DAY)["final"]
     rec = signals.records()[0]
     assert rec["buy"][0] == "sh600001" and rec["sell"][0] == "sh600002" and rec["names"]["sh600001"] == "强"
     # live, with East Money answering for too few: an error (the page keeps the last ranking), nothing saved
-    monkeypatch.setattr(signals, "flows", lambda codes: flow.head(1))
+    monkeypatch.setattr(signals, "flows", lambda codes, day=None: flow.head(1))
     with pytest.raises(http.SourceUnavailable):
         signals.run(DAY, snap.assign(time=pd.Timestamp(f"{DAY} 10:20")), now=datetime(2026, 12, 2, 10, 20, tzinfo=BJ))
-    monkeypatch.setattr(signals, "flows", lambda codes: flow)
+    monkeypatch.setattr(signals, "flows", lambda codes, day=None: flow)
     live = signals.run(DAY, snap.assign(time=pd.Timestamp(f"{DAY} 10:20")),
                        now=datetime(2026, 12, 2, 10, 20, tzinfo=BJ))
     assert not live["final"] and len(signals.records()) == 1
@@ -171,3 +171,15 @@ def test_alerts_go_once_per_stock_per_list_per_day(results, monkeypatch):
     assert "acc" not in alerts.sent(DAY)                                          # a failed send is retried later
     monkeypatch.setenv("STOCKRT_DESKTOP", "1")
     assert not alerts.enabled()
+
+
+def test_a_closing_ranking_on_sinas_figures_is_not_recorded(results, monkeypatch):
+    feats = _frame().drop(columns=["main_net", "main_ratio", "main_net3"]).assign(
+        prev_close=10.0, volume=1e6, amount=1e7, turnover_rate=1.0, float_mcap=5e9, above_ma20_pct=1.0)
+    monkeypatch.setattr(signals, "features", lambda snap, day, notes: feats.copy())
+    flow = _frame()[["code", "main_net", "main_ratio", "main_net3"]].assign(source="sina")
+    monkeypatch.setattr(signals, "flows", lambda codes, day=None: flow)
+    snap = pd.DataFrame({"time": [pd.Timestamp(f"{DAY} 15:00")]})
+    res = signals.run(DAY, snap, now=datetime(2026, 12, 2, 15, 9, tzinfo=BJ))
+    assert res["final"] and any("from Sina" in n for n in res["notes"])
+    assert signals.records() == []          # the track record stays East Money's (the GitHub job records the day)

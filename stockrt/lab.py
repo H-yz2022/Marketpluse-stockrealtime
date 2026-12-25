@@ -420,7 +420,7 @@ def _live_extras(day: pd.Timestamp, picks: pd.DataFrame, now: datetime) -> pd.Da
     s1 = picks[picks["strategy"].isin(["S1", "S1b"])]["code"].unique().tolist()
     if s1:
         try:
-            flow = realtime.main_flow(s1).set_index("code")
+            flow = realtime.main_flow(s1, sina_ok=False).set_index("code")   # the lab: East Money only
             m = picks["strategy"].isin(["S1", "S1b"])
             picks.loc[m, "main_net"] = picks.loc[m, "code"].map(flow["main_net"])
             picks.loc[m, "flow_source"] = picks.loc[m, "code"].map(flow["source"])

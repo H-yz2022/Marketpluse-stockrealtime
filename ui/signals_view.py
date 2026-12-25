@@ -167,7 +167,7 @@ RULES_ZH = """
 | **量能 20** | 量比 1 → 0 分，2.5 以上 → 20 分；量比超过 6 减半 | 只在今日下跌时：量比 1 → 0 分，2.5 以上 → 20 分（放量下跌） |
 | **位置 / 跌势 20** | 今日上涨但涨幅小于 7% 10 · 近20日涨幅小于 25% 10 | 今日跌幅每 1% 计 2 分，最多 10 · 近5日跌幅每 1% 计 1 分，最多 10 |
 
-主力资金为东方财富的大单+特大单净额（与其他页面相同）。买入分与卖出分各自独立排名。
+主力资金为东方财富的大单+特大单净额（与其他页面相同）；东方财富不响应本网站服务器时（交易时段常见），改用新浪的超大单净额——整张榜单只用一个来源，说明中会注明；收盘后的固定结果与历史战绩只用东方财富。买入分与卖出分各自独立排名。
 """
 RULES_EN = """
 | | Buy score | Sell score |
@@ -177,7 +177,7 @@ RULES_EN = """
 | **Volume 20** | volume ratio 1 -> 0, 2.5 or more -> 20; halved above 6 | only when down today: volume ratio 1 -> 0, 2.5 or more -> 20 (falling on heavy volume) |
 | **Position / fall 20** | up today but less than 7% 10 · 20-session change below 25% 10 | 2 points per 1% fall today, up to 10 · 1 point per 1% fall over 5 sessions, up to 10 |
 
-Main funds are East Money's large + extra-large orders (as on the other screens). The two scores are ranked separately.
+Main funds are East Money's large + extra-large orders (as on the other screens); when East Money doesn't answer the website's server (common during the session), Sina's extra-large orders are used instead - one source for the whole ranking, named in the notes; the fixed ranking after the close and the track record are East Money's only. The two scores are ranked separately.
 """
 
 

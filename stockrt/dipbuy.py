@@ -234,14 +234,21 @@ def run(day: date, snap: pd.DataFrame, progress: Callable[[float, str], None] | 
     flow = realtime.main_flow(near, workers=workers) if near else pd.DataFrame(columns=["code", "main_net", "source"])
     d = d.merge(flow[["code", "main_net"]], on="code", how="left")
     flow_src = realtime.sources(flow)
-    notes.append(f"Today's main-fund flow from East Money for {len(flow):,} of the {len(near):,} stocks that meet the "
-                 "other conditions or are one short.")
+    sina = bool((flow["source"] == "sina").any()) if not flow.empty else False
+    if sina:
+        from . import sinaflow
+
+        notes.append(sinaflow.note(len(near), len(flow)))
+    else:
+        notes.append(f"Today's main-fund flow from East Money for {len(flow):,} of the {len(near):,} stocks that "
+                     "meet the other conditions or are one short.")
     if near and len(flow) < len(near):
         if not (day < now.date() or now.time() >= CLOSE) and len(flow) < 0.5 * len(near):
             # Live, and East Money refused most of it: keep the last list (the page falls back to it); retried soon.
-            raise http.SourceUnavailable(f"East Money answered for only {len(flow)} of {len(near)} stocks' money flow;"
-                                         " keeping the last list and retrying shortly")
-        notes.append(f"Money flow unknown for {len(near) - len(flow):,} stocks (no answer from East Money).")
+            raise http.SourceUnavailable(f"Neither East Money nor Sina answered for most stocks' money flow "
+                                         f"({len(flow)} of {len(near)}); keeping the last list and retrying shortly")
+        notes.append(f"Money flow unknown for {len(near) - len(flow):,} stocks (no answer from "
+                     f"{'Sina' if sina else 'East Money'}).")
     keep = ["code", "name", "price", "pct_change", "drop5", "drop5_rough", "main_net", "ma20", "ma60", "ma120",
             "above_ma20_pct", "above_ma60_pct", "above_ma120_pct", "profit_ttm", "profit_basis", "turnover_rate",
             "float_mcap", "amount"]
