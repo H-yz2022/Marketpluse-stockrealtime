@@ -33,6 +33,8 @@ import traceback
 from datetime import date
 from pathlib import Path
 
+from . import memory
+
 
 class Progress:
     def __init__(self, path: Path) -> None:
@@ -254,12 +256,14 @@ def serve() -> int:
             continue
         req = json.loads(line)
         rc = run(req["task"], req.get("args") or {}, Path(req["progress"]))
+        memory.trim()                       # hand the job's memory back before reporting (read by the supervisor)
         reply.write(json.dumps({"progress": req["progress"], "rc": rc}) + "\n")
         reply.flush()
     return 0
 
 
 def main(argv: list[str]) -> int:
+    memory.limit_arenas()                   # also set by the supervisor's MALLOC_ARENA_MAX (Linux only)
     if hasattr(os, "nice"):
         try:
             os.nice(19)                     # the web server always goes first

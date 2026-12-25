@@ -1,5 +1,5 @@
 # Runtime dependencies. Install with: pip install -r requirements.txt
-streamlit>=1.57
+streamlit>=1.69      # newest when the site went over its memory limit (Dec 2026): a fresh install on the next deploy
 pandas>=2.0
 numpy>=1.26
 requests>=2.31

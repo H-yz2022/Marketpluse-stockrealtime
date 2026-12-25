@@ -223,13 +223,21 @@ class Scheduler:
         self.dispatched: dict[tuple[str, str], str] = {}   # (day, slot) -> outcome of starting the GitHub job
         threading.Thread(target=self._loop, daemon=True, name="site-scheduler").start()
 
+    TRIM_EVERY = 300                    # seconds between handing the web process's freed memory back (Linux)
+
     def _loop(self) -> None:
+        from stockrt import memory
+
+        last_trim = 0.0
         while True:
             try:
                 self.tick()
             except Exception as e:  # noqa: BLE001 - keep the clock running
                 self.last_error = f"{now_bj():%H:%M} {e}"
                 log.warning("scheduler: %s", e)
+            if _time.time() - last_trim > self.TRIM_EVERY:
+                memory.trim()
+                last_trim = _time.time()
             _time.sleep(30)
 
     def tick(self, now: datetime | None = None) -> None:

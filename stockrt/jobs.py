@@ -121,7 +121,8 @@ class ProcessRunner:
 
     TIMEOUT = 15 * 60
     RETRY_WAIT = (60, 180, 600)     # seconds before a page may try again, after the 1st, 2nd and 3rd failure
-    RECYCLE = 25                    # jobs per worker process before a fresh one starts
+    RECYCLE = 10                    # jobs per worker process before a fresh one starts (was 25 until Dec 2026)
+    MAX_MB = 600                    # ... or sooner, once its memory passes this after a job (stockrt.memory)
 
     def __init__(self) -> None:
         import collections
@@ -149,6 +150,13 @@ class ProcessRunner:
     def busy(self) -> bool:
         with self._lock:
             return self._active is not None or bool(self._queue)
+
+    def worker_mb(self) -> float | None:
+        """The running worker process's memory in MB (None when there is none)."""
+        from . import memory
+
+        proc = self._proc
+        return memory.rss_mb(proc.pid) if proc is not None and proc.poll() is None else None
 
     def ahead(self, key: tuple) -> int:
         """How many jobs run before this queued one."""
@@ -235,7 +243,7 @@ class ProcessRunner:
                 and not r.get("resumed")][:5]
         return sorted(runs)[len(runs) // 2] if runs else None
 
-    def _finish(self, job: Job, rc: int) -> None:
+    def _finish(self, job: Job, rc: int, mb: float | None = None) -> None:
         now = time.time()
         job.state = "done" if rc == 0 and not job.error else "failed"
         job.error = job.error or (None if rc == 0 else f"worker exited with code {rc}")
@@ -245,7 +253,8 @@ class ProcessRunner:
         self._write_history({"task": job.task, "mkt": job.args.get("mkt"), "day": job.args.get("day"),
                              "state": job.state, "seconds": round(now - job.started), "attempt": job.attempt,
                              "resumed": job.attempt > 1, "result": job.message if job.state == "done" else None,
-                             "error": job.error, "where": job.where})
+                             "error": job.error, "where": job.where,
+                             "worker_mb": round(mb) if mb is not None else None})
 
     # ------------------------------------------------------------------ the worker process
 
@@ -261,10 +270,11 @@ class ProcessRunner:
         import subprocess
         import sys
 
+        from . import memory
         from .config import ROOT
 
         worker_log = open(self.dir / "worker.log", "ab")  # noqa: SIM115 - closed when the process ends
-        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        env = memory.env(dict(os.environ, PYTHONIOENCODING="utf-8"))     # two malloc arenas (Linux)
         flags = 0
         if os.name == "nt":                 # lowest priority there too; no console window from the packaged program
             flags = subprocess.BELOW_NORMAL_PRIORITY_CLASS | (
@@ -352,8 +362,14 @@ class ProcessRunner:
             job.error = f"timed out after {self.TIMEOUT // 60} min"
             rc = -1
         if rc is not None:
+            from . import memory
+
+            mb = memory.rss_mb(self._proc.pid) if self._proc is not None and self._proc.poll() is None else None
             if job is not None:
-                self._finish(job, rc)
+                self._finish(job, rc, mb)
+            if mb is not None and mb > self.MAX_MB:            # a fresh worker returns all of it
+                log.info("worker at %.0f MB after %s: replaced", mb, job.task if job else "?")
+                self._retire()
             self._active = None
 
     def _loop(self) -> None:

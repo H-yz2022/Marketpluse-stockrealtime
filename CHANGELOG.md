@@ -4,6 +4,13 @@ Every change to the website and the desktop app, newest first (from the project'
 
 ## 2026-12-25
 
+- **Keep the website under Streamlit's memory limit**
+  - Streamlit Community Cloud emailed from 11 to 18 Dec 2026 that the app had gone over its resource limits (memory) and restricted access. Measured on 25 Dec's real data, every job stays under ~390 MB on Windows (signals, 资金选股, 低位吸筹, 主力暗中吸筹, 长线, 收盘选股, the front page, the Strategy lab) and the web process at ~300 MB with several visitors - but the server runs Linux, where the allocator gives each downloading thread its own memory arena and rarely hands freed memory back, so the long-lived worker (up to 24 threads per job, ~70 jobs a day) and the web process grow.
+  - stockrt/memory.py: at most two malloc arenas per process (MALLOC_ARENA_MAX for the worker, mallopt in the web process), and freed memory handed back after every job and every 5 minutes (malloc_trim).
+  - The worker is replaced after 10 jobs instead of 25, or after any job that leaves it above 600 MB.
+  - Data sources shows the memory of the web process, the worker and the whole server (with its limit), and the site job log the worker's memory after each job - to see the real figures on the server.
+  - Streamlit >= 1.69 (the newest), as Streamlit's email suggests: the next deploy installs everything fresh.
+  - The auction-volume memo keeps only today's entries.
 - **Money flow from Sina when East Money refuses the website (in session)**
   - East Money's money-flow servers refuse the website's cloud server: on 25 Dec 2026 every in-session run of 实时信号, 资金选股 and 低位吸筹 got 0 answers (of 800-1,900), so all of them failed from 09:50 to 14:50 and no alerts went out. Now, when East Money answers for under 90% of a list's stocks, the whole list uses Sina's figures instead (stockrt/sinaflow.py) - never a mix of the two, since they measure different things: today from Sina's whole-market ranking (one pass of ~65 pages, ~20 s, shared by the jobs for 5 minutes), earlier sessions from its per-stock history (fetched once a day and cached). Sina's figure is extra-large orders only, so its numbers run smaller than East Money's 主力. Checked on 25 Dec's real data with East Money refused: 实时信号 800/800 (66 s the first run, 18 s after), 资金选股 1,186/1,190, 低位吸筹 28/28.
   - The notes on each page say when Sina was used. The GitHub daily job, whose published lists replace the website's after each close, and the Strategy lab stay East Money only, and a closing ranking made on Sina's figures is not added to the signals track record.

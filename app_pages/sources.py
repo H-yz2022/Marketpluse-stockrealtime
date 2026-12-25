@@ -200,6 +200,19 @@ if not sample.is_sample():
 
     st.markdown(t("**网站后台任务日志** · 本服务器上的每次后台运行，最新在前",
                   "**Site job log** · every background run on this server, newest first"))
+    from stockrt import memory
+
+    used, limit = memory.container_mb()
+    web_mb, worker = memory.rss_mb(), job_runner().worker_mb()
+    st.caption(t("内存：", "Memory: ") + " · ".join(x for x in (
+        t(f"网页进程 {web_mb:,.0f} MB", f"web process {web_mb:,.0f} MB") if web_mb else "",
+        t(f"后台进程 {worker:,.0f} MB", f"worker {worker:,.0f} MB") if worker else
+        t("后台进程未运行", "worker not running"),
+        (t(f"整台服务器 {used:,.0f} MB", f"whole server {used:,.0f} MB")
+         + (t(f"（上限 {limit:,.0f} MB）", f" (limit {limit:,.0f} MB)") if limit else "")) if used else "") if x)
+        + t(f"。后台进程超过 {job_runner().MAX_MB} MB 或完成 {job_runner().RECYCLE} 个任务后会换新。",
+            f". The worker is replaced after {job_runner().RECYCLE} jobs, or sooner once it passes "
+            f"{job_runner().MAX_MB} MB."))
     entries = job_runner().history(60)
     starts = [e["at"] for e in entries if e.get("event") == "server_start"]
     st.caption((t(f"本服务器最近一次启动于北京时间 {starts[0]}，日志从那时开始（免费服务器重启时磁盘会被清空——主机日志保留同样的内容，"
@@ -211,7 +224,7 @@ if not sample.is_sample():
     runs = [e for e in entries if e.get("task")]
     if runs:
         st.dataframe(pd.DataFrame(runs).reindex(columns=["at", "task", "mkt", "day", "state", "seconds", "attempt",
-                                                         "error", "result", "where"]),
+                                                         "worker_mb", "error", "result", "where"]),
                      hide_index=True, column_config={
                          "at": st.column_config.TextColumn(t("完成时间（北京）", "Finished (Beijing)")),
                          "task": st.column_config.TextColumn(t("任务", "Job")),
@@ -220,6 +233,7 @@ if not sample.is_sample():
                          "state": st.column_config.TextColumn(t("结果", "Result")),
                          "seconds": st.column_config.NumberColumn(t("秒", "Seconds")),
                          "attempt": st.column_config.NumberColumn(t("第几次", "Attempt")),
+                         "worker_mb": st.column_config.NumberColumn(t("后台进程内存 MB", "Worker MB")),
                          "error": st.column_config.TextColumn(t("错误", "Error"), width="large"),
                          "result": st.column_config.TextColumn(t("输出", "Outcome")),
                          "where": st.column_config.TextColumn(t("位置", "Where"))})

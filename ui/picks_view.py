@@ -533,7 +533,10 @@ def _auction_research(spec: checkpoint.MarketSpec, view: str | None = None, day:
     after_open = phase == "after_open"
     if after_open:
         short = d[opening.cheap_mask(d, p)]
-        memo = auction_volume_memo().setdefault(str(today), {})
+        memos = auction_volume_memo()
+        for old in [k for k in memos if k != str(today)]:     # earlier days are never asked again: free them
+            memos.pop(old, None)
+        memo = memos.setdefault(str(today), {})
         missing = [c for c in short["code"] if c not in memo]
         if missing:
             bar = st.progress(0.0, text=t("正在读取竞价成交量…", "Reading auction volumes…"))

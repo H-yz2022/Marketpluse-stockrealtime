@@ -342,3 +342,28 @@ def test_the_site_starts_the_github_daily_job_on_time(monkeypatch):
     assert len(calls) == 2
     s._dispatch(datetime(2026, 12, 5, 15, 11, tzinfo=BJ))               # a Saturday
     assert len(calls) == 2
+
+
+def test_a_worker_over_its_memory_cap_is_replaced_after_its_job(tmp_path, monkeypatch):
+    from stockrt import memory
+
+    monkeypatch.setattr("stockrt.config.DATA_DIR", tmp_path)
+    monkeypatch.setattr(memory, "rss_mb", lambda pid=None: 700.0)     # as read from /proc on the server
+    r = jobs.ProcessRunner()
+    a = r.submit(("m", 1), "selftest", {"pause": 0.01, "pid": True})
+    _wait(a)
+    b = r.submit(("m", 2), "selftest", {"pause": 0.01, "pid": True})
+    _wait(b)
+    assert a.state == b.state == "done"
+    assert a.message.split("pid ")[1] != b.message.split("pid ")[1]   # over MAX_MB: a fresh worker for the next job
+    assert [e.get("worker_mb") for e in r.history(5) if e.get("task")][:2] == [700, 700]   # logged for the page
+
+
+def test_memory_helpers_are_harmless_where_they_do_not_apply():
+    from stockrt import memory
+
+    memory.trim()                                       # Windows / macOS: garbage collection only
+    assert memory.env({"A": "1"}) == {"A": "1", "MALLOC_ARENA_MAX": "2"}
+    assert memory.env({"MALLOC_ARENA_MAX": "4"})["MALLOC_ARENA_MAX"] == "4"
+    used, limit = memory.container_mb()
+    assert used is None or used > 0

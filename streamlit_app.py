@@ -11,7 +11,7 @@ import os
 
 import streamlit as st
 
-from stockrt import published, sample, watchlist
+from stockrt import memory, published, sample, watchlist
 from stockrt.calendar import now_bj, status
 from stockrt.config import DEFAULT_RISK_FREE
 from ui import i18n
@@ -23,6 +23,7 @@ st.set_page_config(
     layout="wide",
 )
 i18n.init()
+memory.limit_arenas()   # two malloc arenas for the threads started from here on (Linux; see stockrt/memory.py)
 
 # The results folder in use (a small file read). Downloading newer results, like every heavy task, happens
 # in the worker process - the web server itself only reads files, so it always answers its health check.
